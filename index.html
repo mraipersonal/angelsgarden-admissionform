@@ -173,7 +173,10 @@
 
               <div>
                 <label for="dob" class="block text-sm font-medium text-royal-800 mb-1.5">Date of Birth <span class="text-red-600">*</span></label>
-                <input id="dob" name="dob" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition" />
+                <span class="flex items-center gap-2">
+                  <input id="dob" name="dob" type="date" required class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition" />
+                  <span id="ageDisplay" class="hidden shrink-0 rounded-xl bg-brand-50 border border-brand-200 px-3 py-2.5 text-xs sm:text-sm font-semibold text-brand-700 whitespace-nowrap" aria-live="polite"></span>
+                </span>
                 <p class="err-msg hidden text-xs text-red-600 mt-1"></p>
               </div>
 
@@ -623,55 +626,12 @@
 
   </main>
 
-  <!-- Subtle Footer with Admin Mapping Utility -->
+  <!-- Clean Footer -->
   <footer class="border-t border-orange-200/70 bg-white/70 py-4 px-4 sm:px-6 text-xs text-slate-500 no-print">
-    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+    <div class="max-w-4xl mx-auto text-center">
       <p>&copy; Angels Garden &mdash; Chaklala Scheme III, Rawalpindi</p>
-      <button type="button" id="openAdminBtn" class="text-brand-700 hover:text-royal-900 underline underline-offset-2 font-medium">
-        Google Form Field Mapping (<span id="mappedCountBadge">50</span>/<span id="totalCountBadge">50</span> connected)
-      </button>
     </div>
   </footer>
-
-  <!-- Admin Mapping Modal -->
-  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <div>
-          <h3 id="adminModalTitle" class="text-base font-bold text-royal-800">Google Form Entry ID Mapper</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Paste a full Google Forms pre-filled URL to connect all fields in one click.</p>
-        </div>
-        <button type="button" id="closeAdminBtn" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold" aria-label="Close modal">&times;</button>
-      </div>
-      <div class="p-5 overflow-y-auto space-y-4 text-sm">
-        <div class="rounded-xl bg-brand-50 border border-brand-200 p-3.5 text-xs text-royal-900 space-y-1">
-          <p><strong>Connected Endpoint:</strong> <span id="endpointPreview" class="font-mono break-all"></span></p>
-          <p><strong>Currently Mapped:</strong> <span id="mappedSummaryText"></span></p>
-        </div>
-
-        <div>
-          <label for="prefillUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Paste Full Pre-filled Google Form URL</label>
-          <textarea id="prefillUrlInput" rows="3" placeholder="https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&entry.1858228506=..." class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono focus:border-brand-500 outline-none"></textarea>
-          <div class="mt-2 flex flex-wrap items-center gap-2">
-            <button type="button" id="parsePrefillBtn" class="px-4 py-2 rounded-lg bg-forest-600 text-white text-xs font-semibold hover:bg-forest-700 transition">
-              Apply Entry IDs from URL
-            </button>
-            <button type="button" id="copyConfigBtn" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-royal-800 hover:bg-slate-50 transition">
-              Copy Updated Config JS
-            </button>
-            <span id="adminStatusMsg" class="text-xs font-medium text-forest-600"></span>
-          </div>
-        </div>
-
-        <div class="border border-slate-200 rounded-xl overflow-hidden">
-          <div class="bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-600 border-b border-slate-200">
-            Field &rarr; Google Entry ID Table
-          </div>
-          <div id="mappingTableBody" class="max-h-56 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <script>
     // ===================== GOOGLE FORM CONNECTION CONFIG =====================
@@ -752,15 +712,6 @@
 
     let currentStep = 0;
 
-    // Load any saved mapping overrides from localStorage
-    try {
-      const saved = localStorage.getItem('angels_garden_entry_ids_v2');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        Object.assign(CONFIG.entryIds, parsed);
-      }
-    } catch (e) {}
-
     // DOM References
     const uiForm = document.getElementById('admissionUiForm');
     const stepPanels = Array.from(document.querySelectorAll('.step-panel[data-step]'));
@@ -781,6 +732,51 @@
     const declDateInput = document.getElementById('declarationDate');
     if (declDateInput && !declDateInput.value) {
       declDateInput.value = new Date().toISOString().split('T')[0];
+    }
+
+    // Calculate and display child's age in years adjacent to Date of Birth
+    const dobInput = document.getElementById('dob');
+    const ageDisplay = document.getElementById('ageDisplay');
+
+    function updateAgeDisplay() {
+      if (!dobInput || !ageDisplay) return;
+      const val = dobInput.value;
+      if (!val) {
+        ageDisplay.textContent = '';
+        ageDisplay.classList.add('hidden');
+        return;
+      }
+      const parts = val.split('-').map(Number);
+      if (parts.length !== 3) {
+        ageDisplay.classList.add('hidden');
+        return;
+      }
+      const birth = new Date(parts[0], parts[1] - 1, parts[2]);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (birth > today) {
+        ageDisplay.textContent = 'Invalid date';
+        ageDisplay.classList.remove('hidden', 'bg-brand-50', 'border-brand-200', 'text-brand-700');
+        ageDisplay.classList.add('bg-red-50', 'border-red-200', 'text-red-700');
+        return;
+      }
+
+      let years = today.getFullYear() - birth.getFullYear();
+      const monthDiff = today.getMonth() - birth.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+        years -= 1;
+      }
+
+      ageDisplay.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-700');
+      ageDisplay.classList.add('bg-brand-50', 'border-brand-200', 'text-brand-700');
+      ageDisplay.textContent = years === 1 ? 'Age: 1 year' : `Age: ${years} years`;
+    }
+
+    if (dobInput) {
+      dobInput.max = new Date().toISOString().split('T')[0];
+      dobInput.addEventListener('change', updateAgeDisplay);
+      dobInput.addEventListener('input', updateAgeDisplay);
     }
 
     // Auto-format CNIC inputs as XXXXX-XXXXXXX-X
@@ -910,6 +906,16 @@
         }
 
         if (val) {
+          if (input.id === 'dob') {
+            const p = val.split('-').map(Number);
+            const b = new Date(p[0], p[1] - 1, p[2]);
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+            if (b > now) {
+              errors.push('Date of birth cannot be in the future.');
+              showFieldError(wrap, input, 'Date of birth cannot be in the future.');
+            }
+          }
           const rule = input.dataset.validate;
           if (rule === 'cnic' && !CNIC_REGEX.test(val)) {
             errors.push('Invalid CNIC / B-Form number.');
@@ -1037,6 +1043,7 @@
       document.getElementById('nationality').value = 'Pakistani';
       document.getElementById('city').value = 'Rawalpindi';
       syncConditionalFields();
+      updateAgeDisplay();
       currentStep = 0;
       successScreen.classList.add('hidden');
       formContainer.classList.remove('hidden');
@@ -1044,106 +1051,9 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // ===================== ADMIN FIELD MAPPING MODAL =====================
-    const adminModal = document.getElementById('adminModal');
-    const mappedCountBadge = document.getElementById('mappedCountBadge');
-    const endpointPreview = document.getElementById('endpointPreview');
-    const mappedSummaryText = document.getElementById('mappedSummaryText');
-    const mappingTableBody = document.getElementById('mappingTableBody');
-    const adminStatusMsg = document.getElementById('adminStatusMsg');
-
-    function renderMappingStatus() {
-      const entries = Object.entries(CONFIG.entryIds);
-      const mapped = entries.filter(([, id]) => Boolean(id));
-      mappedCountBadge.textContent = String(mapped.length);
-      document.getElementById('totalCountBadge').textContent = String(entries.length);
-      endpointPreview.textContent = CONFIG.formResponseUrl;
-      mappedSummaryText.textContent = `${mapped.length} of ${entries.length} fields mapped`;
-
-      mappingTableBody.innerHTML = '';
-      entries.forEach(([key, id]) => {
-        const row = document.createElement('div');
-        row.className = 'px-3.5 py-2 flex items-center justify-between gap-2';
-        row.innerHTML = `
-          <span class="font-medium text-royal-800">${key}</span>
-          <span class="font-mono ${id ? 'text-forest-600 font-semibold' : 'text-slate-400'}">${id || 'Not mapped yet'}</span>
-        `;
-        mappingTableBody.appendChild(row);
-      });
-    }
-
-    document.getElementById('openAdminBtn').addEventListener('click', () => {
-      adminStatusMsg.textContent = '';
-      renderMappingStatus();
-      adminModal.classList.remove('hidden');
-    });
-
-    document.getElementById('closeAdminBtn').addEventListener('click', () => {
-      adminModal.classList.add('hidden');
-    });
-
-    adminModal.addEventListener('click', (e) => {
-      if (e.target === adminModal) adminModal.classList.add('hidden');
-    });
-
-    document.getElementById('parsePrefillBtn').addEventListener('click', () => {
-      const raw = document.getElementById('prefillUrlInput').value.trim();
-      if (!raw) {
-        adminStatusMsg.textContent = 'Paste a pre-filled URL first.';
-        return;
-      }
-      try {
-        const parsedUrl = new URL(raw);
-        if (parsedUrl.pathname.includes('/viewform')) {
-          CONFIG.formResponseUrl = parsedUrl.origin + parsedUrl.pathname.replace('/viewform', '/formResponse');
-        }
-        const uniqueEntries = [];
-        for (const [k] of parsedUrl.searchParams.entries()) {
-          if (k.startsWith('entry.') && !uniqueEntries.includes(k)) {
-            uniqueEntries.push(k);
-          }
-        }
-        const keys = Object.keys(CONFIG.entryIds);
-        uniqueEntries.forEach((entryId, idx) => {
-          if (idx < keys.length) {
-            CONFIG.entryIds[keys[idx]] = entryId;
-          }
-        });
-        try {
-          localStorage.setItem('angels_garden_entry_ids_v2', JSON.stringify(CONFIG.entryIds));
-        } catch (e) {}
-        renderMappingStatus();
-        adminStatusMsg.textContent = `Mapped ${uniqueEntries.length} entry ID(s) in order.`;
-      } catch (err) {
-        adminStatusMsg.textContent = 'Invalid URL. Paste the full Google Forms link.';
-      }
-    });
-
-    document.getElementById('copyConfigBtn').addEventListener('click', () => {
-      const snippet = `const CONFIG = ${JSON.stringify(CONFIG, null, 2)};`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(snippet).then(() => {
-          adminStatusMsg.textContent = 'Config copied to clipboard.';
-        }).catch(() => fallbackCopy(snippet));
-      } else {
-        fallbackCopy(snippet);
-      }
-    });
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      adminStatusMsg.textContent = 'Config copied to clipboard.';
-    }
-
     // Initialize UI
     syncConditionalFields();
     renderStep();
-    renderMappingStatus();
   </script>
 </body>
 </html>
