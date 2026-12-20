@@ -314,17 +314,17 @@
                 <p class="err-msg hidden text-xs text-red-600 mt-1"></p>
               </div>
               <div>
-                <label for="emergencyName" class="block text-sm font-medium text-royal-800 mb-1.5">Emergency Contact Name <span class="text-red-600">*</span></label>
-                <input id="emergencyName" name="emergencyName" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition" />
+                <label for="emergencyName" class="block text-sm font-medium text-royal-800 mb-1.5">Emergency Contact Number 1 <span class="text-red-600">*</span></label>
+                <input id="emergencyName" name="emergencyName" type="tel" required data-validate="phone" placeholder="0305 1999908" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition" />
                 <p class="err-msg hidden text-xs text-red-600 mt-1"></p>
               </div>
               <div>
-                <label for="emergencyPhone" class="block text-sm font-medium text-royal-800 mb-1.5">Emergency Contact Number <span class="text-red-600">*</span></label>
+                <label for="emergencyPhone" class="block text-sm font-medium text-royal-800 mb-1.5">Emergency Contact Number 2 <span class="text-red-600">*</span></label>
                 <input id="emergencyPhone" name="emergencyPhone" type="tel" required data-validate="phone" placeholder="0305 1999908" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition" />
                 <p class="err-msg hidden text-xs text-red-600 mt-1"></p>
               </div>
               <div class="sm:col-span-2">
-                <label for="whatsappNumber" class="block text-sm font-medium text-royal-800 mb-1.5">WhatsApp Number <span class="text-slate-500 font-normal">(for school updates &amp; circulars)</span> <span class="text-red-600">*</span></label>
+                <label for="whatsappNumber" class="block text-sm font-medium text-royal-800 mb-1.5">WhatsApp <span class="text-red-600">*</span></label>
                 <input id="whatsappNumber" name="whatsappNumber" type="tel" required data-validate="phone" placeholder="0305 1999908 or +92 305 1999908" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition" />
                 <p class="err-msg hidden text-xs text-red-600 mt-1"></p>
               </div>
@@ -590,7 +590,7 @@
       <div class="mt-6 max-w-md mx-auto rounded-xl bg-cream border border-gold-400/40 p-4 text-left text-sm space-y-1.5">
         <div class="flex justify-between gap-2">
           <span class="text-slate-500">Reference ID</span>
-          <span id="confirmRef" class="font-mono font-semibold text-royal-800">AG-2026-0000</span>
+          <span id="confirmRef" class="font-mono font-semibold text-royal-800">AG-261220-0000-00</span>
         </div>
         <div class="flex justify-between gap-2">
           <span class="text-slate-500">Parent / Guardian</span>
@@ -995,7 +995,9 @@
 
       const formData = new FormData(uiForm);
       const dateFields = new Set(['dob', 'declarationDate']);
-      const refNum = 'AG-' + new Date().getFullYear() + '-' + String(Math.floor(1000 + Math.random() * 9000));
+      const _now = new Date();
+      const _p2 = (n) => String(n).padStart(2, '0');
+      const refNum = 'AG-' + String(_now.getFullYear()).slice(-2) + _p2(_now.getMonth() + 1) + _p2(_now.getDate()) + '-' + _p2(_now.getHours()) + _p2(_now.getMinutes()) + '-' + String(Math.floor(10 + Math.random() * 90));
 
       Object.entries(CONFIG.entryIds).forEach(([fieldKey, entryCode]) => {
         if (!entryCode) return;
